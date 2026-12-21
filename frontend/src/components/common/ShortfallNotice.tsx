@@ -1,0 +1,60 @@
+import React from "react";
+import type { Shortfall } from "../../lib/api";
+
+export interface ShortfallNoticeProps {
+  shortfalls: Shortfall[];
+  message?: string | null;
+  busy?: boolean;
+  confirmLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * Shown when the API refuses a manual add, edit or delete with HTTP 409 because it would create new
+ * unmatched sale units. Lists the shortfall and lets the user confirm it anyway.
+ */
+export const ShortfallNotice: React.FC<ShortfallNoticeProps> = ({
+  shortfalls,
+  message,
+  busy = false,
+  confirmLabel = "Record anyway",
+  onConfirm,
+  onCancel,
+}) => (
+  <div
+    role="alert"
+    className="p-2.5 rounded-[2px] border border-[var(--cv-warning)] bg-[var(--cv-warning-soft)] text-[12px] space-y-2"
+  >
+    <div className="font-semibold text-[var(--cv-warning)]">
+      {message || "This would leave sales with no matching purchase on record."}
+    </div>
+    <ul className="space-y-1 text-[var(--cv-ink)]">
+      {shortfalls.map((s) => (
+        <li key={`${s.account_id}-${s.instrument_id}-${s.trade_date}`}>
+          <span className="font-semibold">{s.instrument_name}</span> · {s.account_label} ·{" "}
+          <span className="font-mono-code">{s.trade_date}</span> ·{" "}
+          {Number(s.units_short).toLocaleString("en-IN", { maximumFractionDigits: 4 })} units short
+        </li>
+      ))}
+    </ul>
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onConfirm}
+        className="px-2.5 py-1 rounded-[2px] bg-[var(--cv-warning)] text-[var(--cv-warning-ink)] font-semibold disabled:opacity-50"
+      >
+        {busy ? "Saving…" : confirmLabel}
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onCancel}
+        className="px-2.5 py-1 rounded-[2px] border border-[var(--cv-rule)] bg-[var(--cv-surface)]"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+);

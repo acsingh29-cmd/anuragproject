@@ -1,0 +1,167 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { components } from "../api/schema";
+import { TaxPage } from "./TaxPage";
+
+type GainsResponse = components["schemas"]["GainsResponse"];
+
+const FY = [2024, 25].join("-");
+const exact = { state: "exact", label: "Exact", reasons: [] };
+
+function gainsWithExemptionOrder(shown: boolean): GainsResponse {
+  return {
+    fy: FY,
+    pan: "ABCDE1234F",
+    rows: [],
+    incomplete_rows: [],
+    excluded_sales_count: 0,
+    totals_complete: true,
+    guessed_class_count: 0,
+    speculative_rows: [],
+    speculative_rows_count: 0,
+    speculative_gain: "0.00",
+    rows_filter: "all",
+    stcg_111a_gain: "0.00",
+    stcg_slab_gain: "0.00",
+    ltcg_112a_gain: "300000.00",
+    ltcg_112_gain: "0.00",
+    exempt_gain: "0.00",
+    ltcg_112a_exemption_limit: "125000.00",
+    ltcg_112a_exemption_used: "125000.00",
+    ltcg_112a_taxable: "175000.00",
+    ltcg_112a_headroom: "0.00",
+    estimated_stcg_111a_tax: "0.00",
+    estimated_ltcg_112a_tax: "21250.00",
+    estimated_ltcg_112_tax: "0.00",
+    estimate_leaves_out: [],
+    loss_set_off_rule_status: "not_verified",
+    loss_set_off_rule_ref: "docs/tax-rules.md#loss-set-off",
+    loss_set_off_note: "Not verified: loss order.",
+    exemption_order_rule_ids: shown ? ["ltcg_112a_exemption_order_fy2024_25"] : [],
+    exemption_order_rules: [],
+    exemption_order_rule_evidence: shown ? "unverified" : null,
+    exemption_order_note: shown
+      ? "Not verified: the law does not say whether the exemption is set against the 10% or 12.5% gains first."
+      : null,
+    gains_quality: exact,
+    tax_quality: exact,
+    unknown_figures: [],
+    section_totals: [],
+    rules_disclaimer: "Estimate, not tax advice.",
+  } as unknown as GainsResponse;
+}
+
+function renderPage(
+  shown: boolean,
+  pack?: { complete: boolean; count: number },
+  changed: Partial<GainsResponse> = {}
+) {
+  const gains = { ...gainsWithExemptionOrder(shown), ...changed };
+  if (pack) {
+    gains.tax_pack_complete = pack.complete;
+    gains.tax_pack_missing_count = pack.count;
+  }
+  return render(
+    <TaxPage
+      pans={[
+        { pan_id: "p1", pan: "ABCDE1234F", label: "Asha Example", is_primary: true },
+      ]}
+      selectedPan="p1"
+      onSelectPan={vi.fn()}
+      availableFys={[FY]}
+      selectedFy={FY}
+      onSelectFy={vi.fn()}
+      gains={gains}
+      harvest={null}
+      income={null}
+      taxLabels={null}
+      privacy={false}
+      themeKey="light"
+      onEditEvent={vi.fn().mockResolvedValue(undefined)}
+      onOpenTaxClass={vi.fn()}
+    />
+  );
+}
+
+describe("TaxPage split-year exemption-order note", () => {
+  it("shows the Not verified label beside both the exemption and estimated tax when it applies", () => {
+    renderPage(true);
+    const exemption = screen.getByTestId("exemption-order-exemption");
+    expect(exemption.textContent).toContain("Exemption set against 10% gains first");
+    expect(exemption.textContent).toContain("Not verified");
+
+    const estimated = screen.getByTestId("exemption-order-estimated-tax");
+    expect(estimated.textContent).toContain(
+      "Estimated tax uses the exemption on 10% gains first"
+    );
+    expect(estimated.textContent).toContain("Not verified");
+  });
+
+  it("shows neither note when the exemption order does not change the tax", () => {
+    renderPage(false);
+    expect(screen.queryByTestId("exemption-order-exemption")).toBeNull();
+    expect(screen.queryByTestId("exemption-order-estimated-tax")).toBeNull();
+  });
+});
+
+describe("TaxPage exemption left", () => {
+  it("stays a figure when only the tax-free room is unknown", () => {
+    renderPage(false, undefined, {
+      ltcg_112a_exemption_left: "31700.00",
+      ltcg_112a_headroom: "31700.00",
+      totals_complete: false,
+      unknown_figures: ["ltcg_112a_headroom"],
+    });
+    expect(screen.getByText(/Exemption left:/).textContent).toContain("31,700");
+    expect(screen.getByText(/Tax-free room left:/).textContent).toContain("—");
+  });
+});
+
+describe("TaxPage tax pack download", () => {
+  it("shows Download tax pack with a Complete line and a safe PAN-id link", () => {
+    renderPage(false, { complete: true, count: 0 });
+    const link = screen.getByRole("link", { name: /Download tax pack/ });
+    expect(link.getAttribute("href")).toBe("/api/tax-pack.zip?fy=2024-25&pan_id=p1");
+    expect(screen.getByTestId("tax-pack-status").textContent).toBe("Complete");
+    expect(link.getAttribute("href")).not.toContain("ABCDE1234F");
+  });
+
+  it("still allows download and shows Incomplete with the count", () => {
+    renderPage(false, { complete: false, count: 2 });
+    const link = screen.getByRole("link", { name: /Download tax pack/ });
+    expect(link.getAttribute("href")).toBe("/api/tax-pack.zip?fy=2024-25&pan_id=p1");
+    expect(screen.getByTestId("tax-pack-status").textContent).toBe(
+      "Incomplete: 2 things missing"
+    );
+  });
+});
+
+describe("TaxPage tax pack error and accessibility", () => {
+  it("ties the status line to the download link with aria-describedby", () => {
+    renderPage(false, { complete: true, count: 0 });
+    const link = screen.getByRole("link", { name: /Download tax pack/ });
+    expect(link.getAttribute("aria-describedby")).toBe("tax-pack-status");
+    expect(screen.getByTestId("tax-pack-status").id).toBe("tax-pack-status");
+  });
+
+  it("stays on the page and shows the app's normal error message when the download fails", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ detail: "Could not build the tax pack." }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    try {
+      const user = userEvent.setup();
+      renderPage(false, { complete: true, count: 0 });
+      const link = screen.getByRole("link", { name: /Download tax pack/ });
+      await user.click(link);
+      await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Could not build the tax pack."));
+      expect(screen.getByRole("link", { name: /Download tax pack/ })).toBeTruthy();
+      expect(window.location.pathname).not.toContain("tax-pack");
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+});

@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/*
+ * Chavanni Wealth Passbook Design System
+ * Light: Khadi Paper & Indigo Ink
+ * Dark: Night Passbook
+ * Two weights only (400, 600); self-hosted fonts only; no CDN.
+ */
+:root {
+  color-scheme: light;
+  /* Light: Khadi paper & indigo ink (Passbook / Ledger Paper) */
+  --cv-surface: #f3ead8;
+  --cv-rail: #efe4cf;
+  --cv-surface-raised: #f8f2e4;
+  --cv-surface-sunken: #eadfc8;
+  --cv-ink: #1b2748;
+  --cv-ink-muted: #6a6254;
+  --cv-rule: #d3c3a5;
+  --cv-rule-strong: #b3a07e;
+  --cv-accent: #a83424;
+  --cv-accent-hover: #8c291c;
+  --cv-accent-ink: #fff8ec;
+  --cv-accent-soft: #f0ddd3;
+  --cv-gold: #8a590a;
+  --cv-gold-soft: #f4e5c8;
+  --cv-gain: #1f5d43;
+  --cv-gain-soft: #e2ede4;
+  --cv-loss: #a83424;
+  --cv-loss-soft: #f4dfd8;
+  --cv-loss-ink: #fff8ec;
+  --cv-warning: #8a590a;
+  --cv-warning-ink: #fff8ec;
+  --cv-warning-soft: #f7eacd;
+  --cv-error: #a83424;
+  --cv-error-ink: #fff8ec;
+  --cv-error-soft: #f4dfd8;
+  --cv-shadow-card: none;
+  --cv-shadow-raised: 0 18px 36px -20px rgba(27, 39, 72, 0.45), 0 2px 8px -2px rgba(27, 39, 72, 0.18);
+  /* Chart series and area fill tokens (read by charts/theme.ts, readable on light surfaces). */
+  --cv-chart-1: #1b2748;
+  --cv-chart-2: #a83424;
+  --cv-chart-3: #9c6510;
+  --cv-chart-4: #3f6b5a;
+  --cv-chart-5: #5b6f96;
+  --cv-chart-6: #7a5a86;
+  --cv-chart-area-from: rgba(27, 39, 72, 0.16);
+  --cv-chart-area-to: rgba(27, 39, 72, 0);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* Dark: indigo-black night passbook */
+  --cv-surface: #10131c;
+  --cv-rail: #131724;
+  --cv-surface-raised: #171c2a;
+  --cv-surface-sunken: #0d1018;
+  --cv-ink: #ece6d8;
+  --cv-ink-muted: #9a9586;
+  --cv-rule: #2b3245;
+  --cv-rule-strong: #3e475c;
+  --cv-accent: #e0836c;
+  --cv-accent-hover: #eb9b87;
+  --cv-accent-ink: #1c0f0b;
+  --cv-accent-soft: #33201d;
+  --cv-gold: #dfa74b;
+  --cv-gold-soft: #2e2515;
+  --cv-gain: #64c99a;
+  --cv-gain-soft: #142b23;
+  --cv-loss: #e0836c;
+  --cv-loss-soft: #321d19;
+  --cv-loss-ink: #1c0f0b;
+  --cv-warning: #e0aa50;
+  --cv-warning-ink: #161816;
+  --cv-warning-soft: #2c2414;
+  --cv-error: #f08d7f;
+  --cv-error-ink: #161816;
+  --cv-error-soft: #331d1a;
+  --cv-shadow-card: none;
+  --cv-shadow-raised: 0 22px 44px -18px rgba(0, 0, 0, 0.7), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  --cv-chart-1: #ece6d8;
+  --cv-chart-2: #e0836c;
+  --cv-chart-3: #dfa74b;
+  --cv-chart-4: #64c99a;
+  --cv-chart-5: #8aa4d6;
+  --cv-chart-6: #c5a3d4;
+  --cv-chart-area-from: rgba(236, 230, 216, 0.14);
+  --cv-chart-area-to: rgba(236, 230, 216, 0);
+}
+
+@layer base {
+  html {
+    /* Keep keyboard focus clear of the fixed top bar and, on phones, the bottom navigation. */
+    scroll-padding-top: 96px;
+    scroll-padding-bottom: 20px;
+  }
+
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: 76px;
+    }
+  }
+
+  html,
+  body {
+    background-color: var(--cv-surface);
+    color: var(--cv-ink);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+
+  .font-serif-lead,
+  .font-serif-display {
+    font-family: "Source Serif 4", Georgia, serif;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .font-serif-lead {
+    font-size: 20px;
+    line-height: 1.42;
+  }
+
+  .font-mono-code {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--cv-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .cv-card {
+    background-color: var(--cv-surface-raised);
+    border: 1px solid var(--cv-rule);
+    border-radius: 2px;
+    box-shadow: none;
+    transition: border-color 140ms ease-out;
+  }
+
+  .cv-surface-subtle {
+    background-color: var(--cv-surface-sunken);
+    border: 1px solid var(--cv-rule);
+    border-radius: 2px;
+  }
+
+  .cv-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 2px;
+    border: 1px solid var(--cv-rule-strong);
+    background-color: var(--cv-surface);
+    color: var(--cv-ink-muted);
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    line-height: 1;
+  }
+}
+
+@layer components {
+
+.cv-ledger-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-ledger-table th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  text-align: left;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cv-ink-muted);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--cv-rule-strong);
+  background-color: var(--cv-surface-sunken);
+  white-space: nowrap;
+}
+
+.cv-ledger-table th.num,
+.cv-ledger-table td.num {
+  text-align: right;
+}
+
+.cv-ledger-table td {
+  padding: 7px 10px;
+  height: 38px;
+  border-bottom: 1px solid var(--cv-rule);
+  vertical-align: middle;
+}
+
+.cv-ledger-table-compact th {
+  padding: 6px 8px;
+}
+
+.cv-ledger-table-compact td {
+  height: 32px;
+  padding: 5px 8px;
+}
+
+/* The details panel is about 420px wide on a laptop, and Edit and Delete must stay in view. */
+.cv-ledger-table.cv-transactions-table th,
+.cv-ledger-table.cv-transactions-table td {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.cv-transactions-table .cv-quality-badge-label {
+  display: inline-block;
+  max-width: 90px;
+  white-space: normal;
+  line-height: 1.1;
+  text-align: right;
+}
+
+@media (max-width: 639px) {
+  .cv-ledger-table.cv-transactions-table th,
+  .cv-ledger-table.cv-transactions-table td {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .cv-transactions-table .cv-quality-badge-label {
+    max-width: 58px;
+  }
+}
+
+.cv-ledger-table tbody tr {
+  transition: background-color 110ms ease-out;
+}
+
+.cv-ledger-table tbody tr:hover {
+  background-color: var(--cv-surface-sunken);
+}
+
+.cv-ledger-table tbody tr[data-selected="true"] {
+  background-color: var(--cv-accent-soft);
+}
+
+.cv-ledger-table tbody tr[data-selected="true"] td:first-child {
+  box-shadow: inset 3px 0 0 var(--cv-accent);
+}
+
+.cv-ledger-table tbody tr.cv-expanded-row td {
+  white-space: normal;
+  background-color: var(--cv-surface-sunken);
+  padding: 0;
+  vertical-align: top;
+}
+
+.cv-expanded-cell {
+  position: sticky;
+  left: 0;
+  width: min(100%, calc(100vw - 2.5rem));
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+}
+
+.cv-ledger-table tfoot td {
+  font-weight: 600;
+  border-top: 1px solid var(--cv-rule-strong);
+  border-bottom: 3px double var(--cv-rule-strong);
+  background-color: var(--cv-surface-sunken);
+  padding: 8px 12px;
+}
+
+.cv-sticky-col {
+  position: sticky;
+  left: 0;
+  background-color: var(--cv-surface-raised);
+  z-index: 2;
+  box-shadow: inset -1px 0 0 var(--cv-rule);
+}
+
+.cv-ledger-table tbody tr:hover .cv-sticky-col {
+  background-color: var(--cv-surface-sunken);
+}
+
+.cv-ledger-table tbody tr[data-selected="true"] .cv-sticky-col {
+  background-color: var(--cv-accent-soft);
+}
+
+.cv-ledger-table tfoot .cv-sticky-col {
+  background-color: var(--cv-surface-sunken);
+}
+
+.cv-ledger-table th.cv-sticky-col {
+  z-index: 4;
+}
+
+.cv-panel-slide {
+  transition: transform 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-panel-slide,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+}
